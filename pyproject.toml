@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "text2sql-agent"
+version = "0.1.0"
+description = "Self-correcting Text-to-SQL agent built with LangGraph, LangChain and FastAPI"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "langchain>=0.3",
+    "langgraph>=0.2",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "sqlalchemy>=2.0",
+    "sqlglot>=23.0",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.2",
+]
+
+[project.optional-dependencies]
+groq = ["langchain-groq>=0.2"]
+openai = ["langchain-openai>=0.2"]
+anthropic = ["langchain-anthropic>=0.2"]
+ollama = ["langchain-ollama>=0.2"]
+dev = [
+    "pytest>=8.0",
+    "pyyaml>=6.0",
+]
+
+[tool.setuptools]
+packages = ["app", "app.agent", "app.api", "data"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]

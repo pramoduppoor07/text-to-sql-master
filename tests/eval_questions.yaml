@@ -1,0 +1,57 @@
+# Evaluation set for the Text-to-SQL agent.
+# Each case pairs a natural-language question with reference SQL.
+# Run:  python scripts/eval.py   (requires a configured LLM)
+
+- question: How many tracks are in the database?
+  expected_sql: SELECT COUNT(*) AS track_count FROM tracks
+
+- question: Which genre has the most tracks?
+  expected_sql: >
+    SELECT g.name, COUNT(*) AS n FROM tracks t
+    JOIN genres g ON g.genre_id = t.genre_id
+    GROUP BY g.name ORDER BY n DESC LIMIT 1
+
+- question: Who are the top 5 customers by total spending?
+  expected_sql: >
+    SELECT c.name, ROUND(SUM(i.total), 2) AS total_spent FROM customers c
+    JOIN invoices i ON i.customer_id = c.customer_id
+    GROUP BY c.customer_id, c.name ORDER BY total_spent DESC LIMIT 5
+
+- question: What is the average track length in minutes for each genre?
+  expected_sql: >
+    SELECT g.name, ROUND(AVG(t.milliseconds) / 60000.0, 2) AS avg_minutes FROM tracks t
+    JOIN genres g ON g.genre_id = t.genre_id GROUP BY g.name
+
+- question: Which artist has the most albums?
+  expected_sql: >
+    SELECT ar.name, COUNT(*) AS album_count FROM artists ar
+    JOIN albums a ON a.artist_id = ar.artist_id
+    GROUP BY ar.name ORDER BY album_count DESC LIMIT 1
+
+- question: How many invoices were billed in each country?
+  expected_sql: >
+    SELECT c.country, COUNT(*) AS invoice_count FROM invoices i
+    JOIN customers c ON c.customer_id = i.customer_id
+    GROUP BY c.country ORDER BY invoice_count DESC
+
+- question: What were the total revenues per year?
+  expected_sql: >
+    SELECT substr(invoice_date, 1, 4) AS year, ROUND(SUM(total), 2) AS revenue
+    FROM invoices GROUP BY year ORDER BY year
+
+- question: Which customer bought the most tracks overall?
+  expected_sql: >
+    SELECT c.name, SUM(ii.quantity) AS tracks_bought FROM customers c
+    JOIN invoices i ON i.customer_id = c.customer_id
+    JOIN invoice_items ii ON ii.invoice_id = i.invoice_id
+    GROUP BY c.customer_id, c.name ORDER BY tracks_bought DESC LIMIT 1
+
+- question: What is the most expensive track and what is its price?
+  expected_sql: >
+    SELECT name, unit_price FROM tracks ORDER BY unit_price DESC, name LIMIT 1
+
+- question: Which sales support employee supports the most customers?
+  expected_sql: >
+    SELECT e.name, COUNT(*) AS customer_count FROM employees e
+    JOIN customers c ON c.support_rep_id = e.employee_id
+    GROUP BY e.employee_id, e.name ORDER BY customer_count DESC LIMIT 1
